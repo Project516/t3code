@@ -31,9 +31,9 @@ export function AssistantSelectionToolbar({
   viewport,
   isWorking,
   threadRef,
-  onCite,
+  onCite: onCiteProp,
   getShortcutContext,
-  onAskInSideChat,
+  onAskInSideChat: onAskInSideChatProp,
   readFromHere,
 }: {
   viewport: HTMLElement | null;
@@ -56,6 +56,7 @@ export function AssistantSelectionToolbar({
       "bounds" | "selection" | "anchorLeft"
     >;
     sourceAnchor: AssistantCitationSourceAnchor;
+    quotable: boolean;
   } | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const citeButtonRef = useRef<HTMLButtonElement>(null);
@@ -193,6 +194,7 @@ export function AssistantSelectionToolbar({
       }
       setSelection({
         sourceAnchor: { source: captured.source, range: captured.range, viewport },
+        quotable: captured.source.dataset.assistantCitationQuotable !== "false",
         citation: {
           version: 1,
           ...threadRef,
@@ -228,6 +230,8 @@ export function AssistantSelectionToolbar({
   }, [hiddenThread, threadRef, view, viewport]);
 
   if (!selection) return null;
+  const onCite = selection.quotable ? onCiteProp : undefined;
+  const onAskInSideChat = selection.quotable ? onAskInSideChatProp : undefined;
   const tooLong = selection.citation.text.length > ASSISTANT_CITATION_MAX_TEXT_LENGTH;
   const dismiss = () => {
     actionsRef.current?.cancel();
